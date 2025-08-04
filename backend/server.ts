@@ -24,7 +24,6 @@ import { sanitizeHtml } from './src/middleware/validation';
 
 // Import webhook route early
 import stripeWebhookRouter from "./src/routes/stripe-webhook";
-
 // Enhanced security middleware
 app.use(helmet({
   contentSecurityPolicy: {

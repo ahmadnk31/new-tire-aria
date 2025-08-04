@@ -254,4 +254,15 @@ export const uploadApi = {
     apiClient.get('/upload/presigned-url', { fileName, folder }),
 };
 
+// Stripe API
+export const stripeApi = {
+  createPaymentIntent: (data: {
+    cart: any[];
+    userId?: string;
+    userEmail?: string;
+    userName?: string;
+    shipping?: any;
+  }) => apiClient.post('/stripe/create-payment-intent', data),
+};
+
 export default apiClient;
