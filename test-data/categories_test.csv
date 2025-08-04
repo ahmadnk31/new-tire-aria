@@ -1,0 +1,9 @@
+
+name,slug,description,icon,image,isActive,sortOrder,parentId
+"Summer Tires","summer-tires","High performance tires for summer driving","sun","/images/summer.jpg",true,1,
+"Winter Tires","winter-tires","Specialized tires for winter conditions","snowflake","/images/winter.jpg",true,2,
+"All Season","all-season","Versatile tires for year-round use","allseason","/images/allseason.jpg",true,3,
+"Performance","performance","High-speed performance tires","speed","/images/performance.jpg",true,4,1
+"Touring","touring","Comfortable touring tires","tour","/images/touring.jpg",true,5,3
+"Off-Road","off-road","Rugged tires for off-road driving","offroad","/images/offroad.jpg",true,6,
+"Run-Flat","run-flat","Tires that can run when flat","runflat","/images/runflat.jpg",true,7,4

@@ -1,0 +1,23 @@
+[
+  {
+    "email": "test1@example.com",
+    "name": "Test User 1",
+    "password": "testpass1",
+    "role": "user",
+    "phone": "555-1001"
+  },
+  {
+    "email": "test2@example.com",
+    "name": "Test User 2",
+    "password": "testpass2",
+    "role": "user",
+    "phone": "555-1002"
+  },
+  {
+    "email": "testadmin@example.com",
+    "name": "Test Admin",
+    "password": "adminpass",
+    "role": "admin",
+    "phone": "555-1003"
+  }
+]

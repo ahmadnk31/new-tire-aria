@@ -1,0 +1,37 @@
+{
+  "name": "tyremax-store",
+  "version": "1.0.0",
+  "description": "Comprehensive tire store management system with React frontend and Node.js backend",
+  "main": "index.js",
+  "scripts": {
+    "dev": "./start-dev.sh",
+    "install-all": "cd frontend && npm install && cd ../backend && npm install",
+    "build": "cd frontend && npm run build",
+    "start": "cd backend && npm start",
+    "frontend": "cd frontend && npm run dev",
+    "backend": "cd backend && npm start",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "tire",
+    "store",
+    "management",
+    "react",
+    "nodejs",
+    "typescript",
+    "e-commerce"
+  ],
+  "author": "TyreMax Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ahmadnk31/tyre-vision-blueprint.git"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  },
+  "dependencies": {
+    "fuse.js": "^7.1.0"
+  }
+}

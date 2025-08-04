@@ -1,0 +1,53 @@
+[
+  {
+    "name": "Dunlop Sport Maxx RT2",
+    "brand": "Dunlop",
+    "model": "Sport Maxx RT2",
+    "description": "Advanced summer performance tire",
+    "price": "269.99",
+    "comparePrice": "309.99",
+    "stock": "35",
+    "tireWidth": "235",
+    "aspectRatio": "50",
+    "rimDiameter": "18",
+    "loadIndex": "95",
+    "speedRating": "W",
+    "seasonType": "summer",
+    "tireType": "performance",
+    "categories": "Summer Tires|Performance"
+  },
+  {
+    "name": "Hankook Ventus V12 evo2",
+    "brand": "Hankook",
+    "model": "Ventus V12 evo2",
+    "description": "Max performance summer tire",
+    "price": "229.99",
+    "comparePrice": "259.99",
+    "stock": "28",
+    "tireWidth": "225",
+    "aspectRatio": "40",
+    "rimDiameter": "18",
+    "loadIndex": "92",
+    "speedRating": "Y",
+    "seasonType": "summer",
+    "tireType": "performance",
+    "categories": "Summer Tires|Performance"
+  },
+  {
+    "name": "Cooper Discoverer AT3 4S",
+    "brand": "Cooper",
+    "model": "Discoverer AT3 4S",
+    "description": "All-terrain tire for trucks and SUVs",
+    "price": "199.99",
+    "comparePrice": "229.99",
+    "stock": "22",
+    "tireWidth": "265",
+    "aspectRatio": "70",
+    "rimDiameter": "17",
+    "loadIndex": "115",
+    "speedRating": "T",
+    "seasonType": "all-season",
+    "tireType": "all-terrain",
+    "categories": "All Season|Off-Road"
+  }
+]

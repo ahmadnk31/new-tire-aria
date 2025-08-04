@@ -1,0 +1,7 @@
+
+email,name,password,role,emailVerified,verificationToken,resetToken,isActive,phone
+"john.doe@example.com","John Doe","password123","user",false,,,true,"555-0101"
+"jane.smith@example.com","Jane Smith","password456","user",false,,,true,"555-0102"
+"admin@example.com","Admin User","admin123","admin",true,,,true,"555-0103"
+"mike.wilson@example.com","Mike Wilson","password789","user",false,,,true,"555-0104"
+"sarah.jones@example.com","Sarah Jones","password321","user",false,,,true,"555-0105"

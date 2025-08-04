@@ -1,0 +1,22 @@
+[
+  {
+    "name": "Sport Tires",
+    "description": "High performance sport tires",
+    "parentName": ""
+  },
+  {
+    "name": "Eco Tires",
+    "description": "Environmentally friendly tires",
+    "parentName": ""
+  },
+  {
+    "name": "Racing",
+    "description": "Professional racing tires",
+    "parentName": "Sport Tires"
+  },
+  {
+    "name": "Fuel Efficient",
+    "description": "Low rolling resistance tires",
+    "parentName": "Eco Tires"
+  }
+]
