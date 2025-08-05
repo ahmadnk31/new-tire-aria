@@ -18,6 +18,53 @@
     animation-play-state: paused;
   }
 }
+
+/* PWA-specific styles */
+.pwa-installed {
+  /* Adjust for PWA display mode */
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+.app-offline {
+  filter: grayscale(0.3);
+}
+
+.app-offline::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #ef4444, #f97316, #eab308);
+  z-index: 1000;
+  animation: pulse 2s infinite;
+}
+
+.navigating {
+  cursor: progress;
+}
+
+.navigating::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #3b82f6, transparent);
+  z-index: 1000;
+  animation: loading-bar 1s ease-in-out infinite;
+}
+
+@keyframes loading-bar {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
 .fade-enter {
   opacity: 0;
 }
