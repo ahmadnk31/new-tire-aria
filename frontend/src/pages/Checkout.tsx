@@ -32,9 +32,9 @@ function StepperIndicator({ steps, currentStep }: { steps: CheckoutStep[], curre
         <div key={step.id} className="flex items-center">
           <div className={`flex items-center justify-center w-10 h-10 rounded-full border-2 ${
             step.completed 
-              ? 'bg-green-500 border-green-500 text-white' 
+              ? 'bg-accent border-accent text-accent-foreground' 
               : currentStep === step.id 
-                ? 'bg-blue-500 border-blue-500 text-white' 
+                ? 'bg-primary border-primary text-primary-foreground' 
                 : 'bg-gray-200 border-gray-300 text-gray-500'
           }`}>
             {step.completed ? (
@@ -214,7 +214,7 @@ function CheckoutForm({ cart, currentStep, setCurrentStep, steps, setSteps }: {
           {currentStep === 1 && (
             <div className="space-y-6">
               <h2 className="text-xl font-semibold flex items-center">
-                <span className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold mr-3 bg-blue-500 text-white">
+                <span className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold mr-3 bg-primary text-primary-foreground">
                   1
                 </span>
                 Shipping Address
@@ -234,7 +234,7 @@ function CheckoutForm({ cart, currentStep, setCurrentStep, steps, setSteps }: {
                   type="button"
                   onClick={handleNextStep}
                   disabled={!addressComplete}
-                  className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed"
+                  className="px-6 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 disabled:bg-gray-300 disabled:cursor-not-allowed"
                 >
                   Continue to Payment
                 </button>
@@ -246,7 +246,7 @@ function CheckoutForm({ cart, currentStep, setCurrentStep, steps, setSteps }: {
           {currentStep === 2 && (
             <div className="space-y-6">
               <h2 className="text-xl font-semibold flex items-center">
-                <span className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold mr-3 bg-blue-500 text-white">
+                <span className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold mr-3 bg-primary text-primary-foreground">
                   2
                 </span>
                 Payment Method
@@ -269,7 +269,7 @@ function CheckoutForm({ cart, currentStep, setCurrentStep, steps, setSteps }: {
                 <button
                   type="button"
                   onClick={handleNextStep}
-                  className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+                  className="px-6 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90"
                 >
                   Review Order
                 </button>
@@ -281,7 +281,7 @@ function CheckoutForm({ cart, currentStep, setCurrentStep, steps, setSteps }: {
           {currentStep === 3 && (
             <div className="space-y-6">
               <h2 className="text-xl font-semibold flex items-center">
-                <span className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold mr-3 bg-blue-500 text-white">
+                <span className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold mr-3 bg-primary text-primary-foreground">
                   3
                 </span>
                 Review & Place Order
@@ -327,7 +327,7 @@ function CheckoutForm({ cart, currentStep, setCurrentStep, steps, setSteps }: {
                 <button
                   type="submit"
                   disabled={!stripe || loading}
-                  className="px-8 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed font-semibold"
+                  className="px-8 py-2 bg-accent text-accent-foreground rounded-md hover:bg-accent/90 disabled:bg-gray-300 disabled:cursor-not-allowed font-semibold"
                 >
                   {loading ? "Processing..." : `Place Order - €${total.toFixed(2)}`}
                 </button>
@@ -416,7 +416,30 @@ export default function CheckoutPage() {
           appearance: {
             theme: 'stripe',
             variables: {
-              colorPrimary: '#0570de',
+              colorPrimary: 'hsl(220, 9%, 20%)', // --primary from theme
+              colorBackground: '#ffffff',
+              colorText: 'hsl(220, 9%, 20%)', // --primary
+              colorDanger: 'hsl(0, 84%, 60%)', // --destructive
+              colorSuccess: 'hsl(142, 76%, 36%)', // --accent
+              fontFamily: 'system-ui, sans-serif',
+              spacingUnit: '4px',
+              borderRadius: '6px',
+              colorTextSecondary: 'hsl(220, 9%, 46%)', // --muted-foreground
+              colorTextPlaceholder: 'hsl(220, 9%, 46%)',
+            },
+            rules: {
+              '.Input': {
+                border: '1px solid hsl(220, 13%, 91%)', // --border
+                boxShadow: 'none',
+              },
+              '.Input:focus': {
+                border: '1px solid hsl(220, 9%, 20%)', // --primary  
+                boxShadow: '0 0 0 1px hsl(220, 9%, 20%)',
+              },
+              '.Label': {
+                color: 'hsl(220, 9%, 20%)', // --primary
+                fontWeight: '500',
+              }
             }
           },
           loader: 'auto'

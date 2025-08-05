@@ -23,14 +23,14 @@ export const createRateLimit = (windowMs: number, max: number, message?: string)
 // General API rate limit
 export const generalRateLimit = createRateLimit(
   15 * 60 * 1000, // 15 minutes
-  100, // 100 requests per window
+  process.env.NODE_ENV === 'development' ? 1000 : 200, // 1000 requests in dev, 200 in prod
   'Too many API requests from this IP, please try again later.'
 );
 
 // Strict rate limit for auth endpoints
 export const authRateLimit = createRateLimit(
   15 * 60 * 1000, // 15 minutes
-  5, // 5 attempts per window
+  process.env.NODE_ENV === 'development' ? 50 : 10, // 50 attempts in dev, 10 in prod
   'Too many authentication attempts, please try again later.'
 );
 

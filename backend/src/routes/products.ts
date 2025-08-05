@@ -4,7 +4,7 @@
 
 
 import express from 'express';
-import { eq, and, like, gte, lte, desc, asc, or, count, SQL } from 'drizzle-orm';
+import { eq, and, like, gte, lte, desc, asc, or, count, SQL, inArray } from 'drizzle-orm';
 import { db } from '../db';
 import { products, productImages } from '../db/schema';
 const { productCategories, categories } = require('../db/schema');
@@ -194,7 +194,6 @@ router.get('/search', searchValidation, handleValidationErrors, async (req: expr
     const productIds = results.map(p => p.id);
     let imagesByProductId: Record<number, any[]> = {};
     if (productIds.length > 0) {
-      const { inArray } = require('drizzle-orm');
       const images = await db.select().from(productImages).where(inArray(productImages.productId, productIds));
       imagesByProductId = images
         .filter(img => img.productId !== null)
@@ -267,6 +266,46 @@ router.get('/', advancedSearchValidation, handleValidationErrors, async (req: ex
     }
     if (maxPrice) {
       whereConditions.push(lte(products.price, maxPrice as string));
+    }
+
+    // Category filtering - need to join with productCategories and categories
+    let categoryFilterIds: number[] = [];
+    if (category && category !== 'all') {
+      console.log('[DEBUG] Filtering by category:', category);
+      
+      // First, find the category ID(s) that match the category name or slug
+      const categoryResults = await db
+        .select({ id: categories.id })
+        .from(categories)
+        .where(or(
+          eq(categories.name, category as string),
+          eq(categories.slug, category as string)
+        ));
+      
+      categoryFilterIds = categoryResults.map(c => c.id);
+      console.log('[DEBUG] Found category IDs:', categoryFilterIds);
+      
+      if (categoryFilterIds.length > 0) {
+        // Get product IDs that belong to these categories
+        const productCategoryResults = await db
+          .select({ productId: productCategories.productId })
+          .from(productCategories)
+          .where(inArray(productCategories.categoryId, categoryFilterIds));
+        
+        const filteredProductIds = productCategoryResults.map(pc => pc.productId);
+        console.log('[DEBUG] Products in category:', filteredProductIds);
+        
+        if (filteredProductIds.length > 0) {
+          whereConditions.push(inArray(products.id, filteredProductIds));
+        } else {
+          // No products found in this category, return empty result
+          whereConditions.push(eq(products.id, -1)); // This will always be false
+        }
+      } else {
+        console.log('[DEBUG] Category not found:', category);
+        // Category not found, return empty result
+        whereConditions.push(eq(products.id, -1)); // This will always be false
+      }
     }
 
 
@@ -374,7 +413,6 @@ router.get('/', advancedSearchValidation, handleValidationErrors, async (req: ex
     const productIds = result.map(p => p.id);
     let prodCatRows: { productId: number, categoryId: number }[] = [];
     if (productIds.length > 0) {
-      const { inArray } = require('drizzle-orm');
       const rawRows = await db.select().from(productCategories).where(inArray(productCategories.productId, productIds));
       prodCatRows = rawRows.map((row: any) => ({ productId: row.productId, categoryId: row.categoryId }));
     }
@@ -440,7 +478,6 @@ router.get('/:id', idParamValidation, handleValidationErrors, async (req: expres
         const categoryIds = prodCatRows.map((pc: any) => pc.categoryId);
   let categoriesForProduct: any[] = [];
         if (categoryIds.length > 0) {
-          const { inArray } = require('drizzle-orm');
           categoriesForProduct = await db.select().from(categories).where(inArray(categories.id, categoryIds));
         }
 
@@ -692,7 +729,7 @@ router.get('/featured/list', paginationValidation, handleValidationErrors, async
 // Get related products for a specific product
 router.get('/:id/related', idParamValidation, handleValidationErrors, async (req: express.Request, res: express.Response) => {
   try {
-    const { eq, and, ne, or, inArray } = require('drizzle-orm');
+    const { eq, and, ne, or } = require('drizzle-orm');
     const productId = Number(req.params.id);
     if (!req.params.id || isNaN(productId) || !Number.isFinite(productId)) {
       return res.status(400).json({ error: 'Invalid product ID' });

@@ -1,5 +1,5 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Star, ShoppingCart, Loader2, ChevronUp, ChevronDown, ArrowRightIcon } from "lucide-react";
 import { productsApi } from "@/lib/api";
@@ -30,6 +30,7 @@ interface Product {
 
 export const ProductGrid = ({ sectionTitle = "Products", featuredOnly = false, showAllButton = false }: { sectionTitle?: string; featuredOnly?: boolean; showAllButton?: boolean }) => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [cart, setCart] = React.useState<any[]>(() => {
@@ -41,12 +42,13 @@ export const ProductGrid = ({ sectionTitle = "Products", featuredOnly = false, s
   const pageSize = 6;
   const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
 
-  // Read query params from URL
-  const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
+  // Get query params from React Router
   const query: Record<string, string> = {};
-  for (const [key, value] of params.entries()) {
+  for (const [key, value] of searchParams.entries()) {
     query[key] = value;
   }
+
+  console.log('ProductGrid query params:', query); // Debug log
 
 
   // Products query
@@ -73,7 +75,8 @@ export const ProductGrid = ({ sectionTitle = "Products", featuredOnly = false, s
       }
       return response.products || [];
     },
-  // keepPreviousData: true, // Not supported in TanStack Query v5
+    staleTime: 5 * 60 * 1000, // Data stays fresh for 5 minutes
+    gcTime: 10 * 60 * 1000, // Cache for 10 minutes (was cacheTime in v4)
   });
 
   // Wishlist query
@@ -88,6 +91,8 @@ export const ProductGrid = ({ sectionTitle = "Products", featuredOnly = false, s
       return res.wishlist ? res.wishlist.map((w: any) => w.productId) : [];
     },
     enabled: !!token,
+    staleTime: 2 * 60 * 1000, // Wishlist stays fresh for 2 minutes
+    gcTime: 5 * 60 * 1000, // Cache for 5 minutes
   });
 
   // Wishlist mutation

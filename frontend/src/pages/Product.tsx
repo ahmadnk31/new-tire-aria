@@ -1,11 +1,12 @@
 
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { productsApi } from "@/lib/api";
+import { wishlistApi } from "@/lib/wishlistApi";
 import { useToast } from "@/hooks/use-toast";
-import { Star, Heart, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { Star, Heart, ChevronLeft, ChevronRight, X, ShoppingCart, Zap, Plus, Minus } from "lucide-react";
 import { formatEuro } from "@/lib/currency";
 import { ProductCard } from "@/components/store/ProductCard";
 
@@ -20,6 +21,9 @@ export default function ProductPage() {
   const [selectedSize, setSelectedSize] = useState<string>("M");
   const [activeTab, setActiveTab] = useState("Description");
   const [isWishlisted, setIsWishlisted] = useState(false);
+  const [quantity, setQuantity] = useState(1);
+  const [isAddingToCart, setIsAddingToCart] = useState(false);
+  const [isAddingToWishlist, setIsAddingToWishlist] = useState(false);
   const thumbnailsRef = useRef<HTMLDivElement>(null);
   // Touch state for swipe
   const touchStartX = useRef<number | null>(null);
@@ -34,6 +38,8 @@ export default function ProductPage() {
     queryKey: ["product", id],
     queryFn: () => productsApi.getById(id!),
     enabled: !!id,
+    staleTime: 5 * 60 * 1000, // Product data stays fresh for 5 minutes
+    gcTime: 10 * 60 * 1000, // Cache for 10 minutes
   });
 
   // TanStack Query for related products
@@ -43,8 +49,30 @@ export default function ProductPage() {
     queryKey: ["relatedProducts", id],
     queryFn: () => productsApi.getRelated(id!),
     enabled: !!id,
+    staleTime: 10 * 60 * 1000, // Related products stay fresh for 10 minutes
+    gcTime: 30 * 60 * 1000, // Cache for 30 minutes
   });
   const relatedProducts = relatedProductsData?.products || [];
+
+  // Check if user is logged in
+  const token = localStorage.getItem('token');
+  const isLoggedIn = !!token;
+
+  // Check if product is in wishlist
+  const { data: wishlistData } = useQuery({
+    queryKey: ["wishlist"],
+    queryFn: () => wishlistApi.getWishlist(token!),
+    enabled: isLoggedIn,
+    staleTime: 2 * 60 * 1000, // Wishlist stays fresh for 2 minutes
+    gcTime: 5 * 60 * 1000, // Cache for 5 minutes
+  });
+
+  useEffect(() => {
+    if (wishlistData?.items && product) {
+      const isInWishlist = wishlistData.items.some((item: any) => item.productId === product.id);
+      setIsWishlisted(isInWishlist);
+    }
+  }, [wishlistData, product]);
 
   // Support both array of image URLs and array of image objects, and productImages from API
   let productImages: string[] = [];
@@ -63,26 +91,124 @@ export default function ProductPage() {
   }
 
   // Add to Cart functionality
-  const addToCart = () => {
+  const addToCart = async () => {
     if (!product) return;
-    const cart = JSON.parse(localStorage.getItem('cart') || '[]');
-    // Check if product with same id and size already exists
-    const existingIdx = cart.findIndex((item: any) => item.id === product.id && item.size === selectedSize);
-    if (existingIdx > -1) {
-      cart[existingIdx].quantity += 1;
-    } else {
-      cart.push({
-        id: product.id,
-        name: product.name,
-        brand: product.brand,
-        price: product.price,
-        imageUrl: productImages[0],
-        size: selectedSize,
-        quantity: 1,
+    
+    setIsAddingToCart(true);
+    try {
+      const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+      // Check if product with same id and size already exists
+      const existingIdx = cart.findIndex((item: any) => item.id === product.id && item.size === selectedSize);
+      
+      if (existingIdx > -1) {
+        cart[existingIdx].quantity += quantity;
+      } else {
+        cart.push({
+          id: product.id,
+          name: product.name,
+          brand: product.brand,
+          price: product.price,
+          image: productImages[0],
+          size: selectedSize,
+          quantity: quantity,
+        });
+      }
+      
+      localStorage.setItem('cart', JSON.stringify(cart));
+      window.dispatchEvent(new Event('cart-updated'));
+      
+      toast({
+        title: "Added to Cart",
+        description: `${quantity} x ${product.name} has been added to your cart.`,
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to add item to cart. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsAddingToCart(false);
+    }
+  };
+
+  // Buy Now functionality
+  const buyNow = async () => {
+    if (!product) return;
+    
+    try {
+      // Add to cart first
+      const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+      const existingIdx = cart.findIndex((item: any) => item.id === product.id && item.size === selectedSize);
+      
+      if (existingIdx > -1) {
+        cart[existingIdx].quantity += quantity;
+      } else {
+        cart.push({
+          id: product.id,
+          name: product.name,
+          brand: product.brand,
+          price: product.price,
+          image: productImages[0],
+          size: selectedSize,
+          quantity: quantity,
+        });
+      }
+      
+      localStorage.setItem('cart', JSON.stringify(cart));
+      window.dispatchEvent(new Event('cart-updated'));
+      
+      // Navigate directly to checkout
+      navigate('/checkout');
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to proceed to checkout. Please try again.",
+        variant: "destructive",
       });
     }
-    localStorage.setItem('cart', JSON.stringify(cart));
-    navigate('/cart');
+  };
+
+  // Wishlist functionality
+  const toggleWishlist = async () => {
+    if (!product) return;
+    
+    if (!isLoggedIn) {
+      toast({
+        title: "Login Required",
+        description: "Please log in to add items to your wishlist.",
+        variant: "destructive",
+      });
+      navigate('/login');
+      return;
+    }
+
+    setIsAddingToWishlist(true);
+    try {
+      if (isWishlisted) {
+        await wishlistApi.removeFromWishlist(product.id, token!);
+        setIsWishlisted(false);
+        toast({
+          title: "Removed from Wishlist",
+          description: `${product.name} has been removed from your wishlist.`,
+        });
+      } else {
+        await wishlistApi.addToWishlist(product.id, token!);
+        setIsWishlisted(true);
+        toast({
+          title: "Added to Wishlist",
+          description: `${product.name} has been added to your wishlist.`,
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to update wishlist. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsAddingToWishlist(false);
+    }
   };
   const rating = Number(product?.rating) || 0;
   const reviewCount = product?.reviews || 0;
@@ -282,10 +408,10 @@ export default function ProductPage() {
             <div className="bg-white rounded-2xl p-8 flex-1">
               <div className="mb-6">
                 <h1 className="text-3xl font-bold text-gray-900 mb-2">{product.name}</h1>
-                <div className="flex items-center gap-4 text-sm text-gray-600">
+                <div className="flex items-center gap-4 text-sm text-gray-600 mb-3">
                   <span className="flex items-center gap-1">
-                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                    {product.stock}+ Sold
+                    <div className={`w-2 h-2 rounded-full ${product.stock && product.stock > 0 ? 'bg-green-500' : 'bg-red-500'}`}></div>
+                    {product.stock && product.stock > 0 ? `${product.stock} in stock` : 'Out of stock'}
                   </span>
                   <div className="flex items-center gap-1">
                     {[...Array(5)].map((_, i) => (
@@ -295,6 +421,11 @@ export default function ProductPage() {
                     <span className="text-gray-500">({reviewCount} reviews)</span>
                   </div>
                 </div>
+                {product.brand && (
+                  <div className="text-sm text-gray-600">
+                    Brand: <span className="font-medium text-gray-800">{product.brand}</span>
+                  </div>
+                )}
               </div>
               
 
@@ -338,30 +469,68 @@ export default function ProductPage() {
                 </div>
               )}
 
+              {/* Quantity Selection */}
+              <div className="mb-6">
+                <div className="flex items-center justify-between mb-4">
+                  <span className="font-semibold text-lg">Quantity</span>
+                  <div className="flex items-center border border-gray-300 rounded-lg">
+                    <button
+                      onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                      className="p-2 hover:bg-gray-100 transition-colors"
+                      disabled={quantity <= 1}
+                    >
+                      <Minus className="w-4 h-4" />
+                    </button>
+                    <span className="px-4 py-2 min-w-[3rem] text-center font-medium">{quantity}</span>
+                    <button
+                      onClick={() => setQuantity(quantity + 1)}
+                      className="p-2 hover:bg-gray-100 transition-colors"
+                      disabled={quantity >= (product.stock || 99)}
+                    >
+                      <Plus className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+
               {/* Action Buttons */}
               <div className="space-y-4 mb-8">
-                <button className="w-full py-4 bg-gradient-to-r from-black to-gray-800 text-white rounded-xl font-semibold hover:from-gray-800 hover:to-black transition-all duration-200 transform hover:scale-[1.02] shadow-lg hover:shadow-xl">
-                  Buy Now
+                {(!product.stock || product.stock === 0) && (
+                  <div className="w-full py-4 bg-red-50 border border-red-200 rounded-xl text-center">
+                    <span className="text-red-600 font-semibold">Currently Out of Stock</span>
+                    <p className="text-sm text-red-500 mt-1">This item is temporarily unavailable</p>
+                  </div>
+                )}
+                <button 
+                  className="w-full py-4 bg-gradient-to-r from-primary to-primary/90 text-primary-foreground rounded-xl font-semibold hover:from-primary/90 hover:to-primary transition-all duration-200 transform hover:scale-[1.02] shadow-lg hover:shadow-xl flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                  onClick={buyNow}
+                  disabled={!product.stock || product.stock === 0}
+                >
+                  <Zap className="w-5 h-5" />
+                  Buy Now - {formatEuro(product.price * quantity)}
                 </button>
                 <button
-                  className="w-full py-4 border-2 border-gray-300 rounded-xl font-semibold hover:bg-gray-50 hover:border-gray-400 transition-all duration-200 transform hover:scale-[1.02]"
+                  className="w-full py-4 border-2 border-primary text-primary rounded-xl font-semibold hover:bg-primary hover:text-primary-foreground transition-all duration-200 transform hover:scale-[1.02] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                   onClick={addToCart}
+                  disabled={isAddingToCart || !product.stock || product.stock === 0}
                 >
-                  Add to Cart
+                  <ShoppingCart className="w-5 h-5" />
+                  {isAddingToCart ? 'Adding...' : 'Add to Cart'}
                 </button>
               </div>
 
               {/* Social Actions */}
               <div className="flex justify-center gap-8 pt-6 border-t border-gray-100">
-                {/* Chat button removed */}
                 <button 
-                  className="flex items-center gap-2 text-gray-600 hover:text-red-500 transition-colors duration-200 group"
-                  onClick={() => setIsWishlisted(!isWishlisted)}
+                  className="flex items-center gap-2 text-gray-600 hover:text-red-500 transition-colors duration-200 group disabled:opacity-50 disabled:cursor-not-allowed"
+                  onClick={toggleWishlist}
+                  disabled={isAddingToWishlist}
                 >
                   <Heart className={`w-5 h-5 group-hover:scale-110 transition-transform duration-200 ${isWishlisted ? 'fill-red-500 text-red-500' : ''}`} />
-                  <span className="font-medium">Wishlist</span>
+                  <span className="font-medium">
+                    {isAddingToWishlist ? 'Updating...' : isWishlisted ? 'Remove from Wishlist' : 'Add to Wishlist'}
+                  </span>
                 </button>
-                {/* Share button removed */}
               </div>
             </div>
           </div>

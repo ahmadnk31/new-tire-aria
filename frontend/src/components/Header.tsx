@@ -106,7 +106,7 @@ export const Header = () => {
             <div className="flex-1" />
             <a href="#" className="hover:underline"></a>
             <a href="#" className="hover:underline">About Ariana</a>
-            <a href="#" className="hover:underline">Ariana Care</a>
+            <a href="#" className="hover:underline">Ariana Plus</a>
             <a href="#" className="hover:underline">Promo</a>
             {!user && (
               <>
@@ -127,7 +127,7 @@ export const Header = () => {
               <div className="flex items-center gap-2 flex-shrink-0">
                 <a href="/">
                   <span className="text-2xl font-bold text-gray-900 tracking-tight">
-                    Ariana Tyres
+                    <img src="../../public/logo.png" className="h-24" alt="Ariana Bandencentraal" />
                   </span>
                 </a>
               </div>
@@ -146,7 +146,7 @@ export const Header = () => {
                 >
                   <ShoppingCart className="h-6 w-6 text-gray-400" />
                   {cartCount > 0 && (
-                    <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-gray-900 text-white text-xs font-semibold flex items-center justify-center border-2 border-white">
+                    <span className="absolute -top-1 -right-1 px-1.5 py-0.5  rounded-full bg-gray-900 text-white text-xs font-semibold flex items-center justify-center border-2 border-white">
                       {cartCount}
                     </span>
                   )}
@@ -206,9 +206,8 @@ export const Header = () => {
                 {/* Logo */}
                 <div className="flex items-center gap-2 flex-shrink-0">
                   <a href="/" className="flex items-center">
-                    
                     <span className="text-xl font-bold text-gray-900 tracking-tight">
-                      Ariana Tyres
+                       <img src="../../public/logo.png" className="h-20" alt="Ariana Bandencentraal" />
                     </span>
                   </a>
                 </div>

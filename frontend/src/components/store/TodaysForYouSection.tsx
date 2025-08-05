@@ -41,6 +41,8 @@ export const TodaysForYouSection = ({
       return productsApi.getAll(params);
     },
     enabled: !!selectedCategorySlug || categories.length === 0,
+    staleTime: 5 * 60 * 1000, // Data stays fresh for 5 minutes
+    gcTime: 10 * 60 * 1000, // Cache for 10 minutes
   });
   const products = productsData.products || [];
 
@@ -49,6 +51,8 @@ export const TodaysForYouSection = ({
     queryKey: ['wishlist', token],
     queryFn: () => token ? wishlistApi.getWishlist(token) : Promise.resolve({ wishlist: [] }),
     enabled: !!token,
+    staleTime: 2 * 60 * 1000, // Wishlist stays fresh for 2 minutes
+    gcTime: 5 * 60 * 1000, // Cache for 5 minutes
   });
   const wishlist = wishlistData.wishlist ? wishlistData.wishlist.map((w: any) => w.productId) : [];
 
